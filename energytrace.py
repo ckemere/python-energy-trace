@@ -59,6 +59,27 @@ _LIBUSB_ERRORS = {
 }
 
 
+def _ti_libusb():
+    """Copies of libusb that TI's VS Code extensions install alongside their OpenOCD."""
+    import glob
+    home = os.path.expanduser("~")
+    if sys.platform == "darwin":
+        roots = [os.path.join(home, "Library", "Application Support")]
+    elif sys.platform == "win32":
+        roots = [os.environ.get("APPDATA"), os.environ.get("LOCALAPPDATA")]
+    else:
+        roots = [os.environ.get("XDG_DATA_HOME") or os.path.join(home, ".local", "share"),
+                 os.environ.get("XDG_CONFIG_HOME") or os.path.join(home, ".config")]
+    patterns = [os.path.join(r, "Texas Instruments", "CCSVSC", "resources", "debug_*", "openocd", "bin", "libusb-1.0*")
+                for r in roots if r]
+    patterns.append(os.path.join(home, ".vscode", "extensions", "ti-development-tools.energy-trace-tool-*",
+                                 "resources", "openocd", "*", "openocd", "bin", "libusb-1.0*"))
+    found = []
+    for pat in patterns:
+        found += sorted((f for f in glob.glob(pat) if f.endswith((".dylib", ".dll")) or ".so" in f), reverse=True)
+    return found
+
+
 def _find_libusb():
     """Locate the libusb-1.0 shared library without requiring any Python packages."""
     candidates = []
@@ -86,6 +107,7 @@ def _find_libusb():
         candidates += ["libusb-1.0.so.0", "libusb-1.0.so"]
     elif sys.platform == "win32":
         candidates += ["libusb-1.0.dll"]
+    candidates += _ti_libusb()
     errors = []
     for c in candidates:
         try:
@@ -96,7 +118,8 @@ def _find_libusb():
             errors.append("%s: %s" % (c, e))
     raise UsbError(
         "Could not find the libusb-1.0 library.\n"
-        "  Easiest fix on any OS:  pip install libusb-package\n"
+        "  It comes with TI's CCStudio extension for VS Code (once that has finished\n"
+        "  installing its tools). Otherwise, on any OS:  pip install libusb-package\n"
         "  (or macOS: brew install libusb;  Linux: apt install libusb-1.0-0)\n"
         "  You can also set LIBUSB_PATH to the full path of the library."
     )
@@ -983,7 +1006,7 @@ def make_svg(current, total, title="EnergyTrace", xlabel="time (s)"):
     for k in range(11):
         x = L + pw * k / 10.0
         s.append('<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="#eee"/>' % (x, T, x, T + ph))
-        s.append('<text x="%.1f" y="%d" text-anchor="middle">%.3g</text>' % (x, T + ph + 18, total * k / 10.0))
+        s.append('<text x="%.1f" y="%d" text-anchor="middle">%.4g</text>' % (x, T + ph + 18, total * k / 10.0))
     s.append('<rect x="%d" y="%d" width="%d" height="%d" fill="none" stroke="#888"/>' % (L, T, pw, ph))
     band = " ".join("%.1f,%.1f" % (X(i), Y(c[2])) for i, c in enumerate(cols))
     band += " " + " ".join("%.1f,%.1f" % (X(i), Y(c[0])) for i, c in reversed(list(enumerate(cols))))

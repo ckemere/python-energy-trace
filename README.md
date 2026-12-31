@@ -10,7 +10,9 @@ command line. Code Composer Studio is not needed.
 
 1. Python 3.8 or newer.
 2. Download this repository (or just `energytrace.py` and `EnergyTrace.ipynb`).
-3. Install the libusb library:
+3. libusb. If TI's CCStudio extension for VS Code is installed and has
+   finished installing its tools, there is nothing to do: its copy is used.
+   Otherwise install one:
 
    | OS | Command |
    |---|---|
@@ -89,8 +91,8 @@ python energytrace.py plot run.csv --start 1 --end 3        # re-plot part of a 
 ## Supported hardware
 
 LaunchPads whose on-board XDS110-ET reports hardware ID 0x28 or 0x2D
-(`energytrace.py info` shows it). Developed on an LP-MSPM0G3507 on macOS;
-Linux and Windows use the same code but have not been tested. The standalone
+(`energytrace.py info` shows it). Developed and tested on an LP-MSPM0G3507 on
+macOS; Linux and Windows use the same code but have not been tested. The standalone
 LP-XDS110ET and XDS110 pod use a different circuit and are not supported.
 
 ## Tests
