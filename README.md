@@ -100,3 +100,22 @@ python -m unittest discover tests
 ```
 
 These use a simulated probe and need no hardware.
+
+## Acknowledgements
+
+The probe's command set was documented by the
+[lp-xds110et-power](https://github.com/HrMitrev/lp-xds110et-power) project
+(which targets the standalone LP-XDS110ET). The pulse-mode stream format and
+calibration were worked out for this tool by inspecting TI's EnergyTrace
+library and the data from the board.
+
+EnergyTrace and LaunchPad are trademarks of Texas Instruments. This project is
+not affiliated with or endorsed by Texas Instruments.
+
+## License
+
+MIT; see `LICENSE`. Copyright (c) 2026 Caleb Kemere.
+
+This is the author's own work and is not a product of Rice University. Rice
+University provides no warranty or support for it and accepts no liability
+arising from its use.
